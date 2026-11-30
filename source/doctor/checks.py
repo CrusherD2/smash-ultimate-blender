@@ -1249,6 +1249,34 @@ def check_action_slots(scene):
 
 
 @check(
+    'camera_sensor_size',
+    'Camera sensor size',
+    'Smash Ultimate uses a 45 mm camera sensor size.',
+    scopes=(SCOPE_ANIM,),
+)
+def check_camera_sensor_size(scene):
+    camera = scene.camera
+    if camera is None or abs(camera.data.sensor_width - 45.0) < 0.0001:
+        return []
+    editable = camera.data.is_editable
+    return [DoctorResult(
+        check_id='camera_sensor_size',
+        severity=ERROR,
+        blocking=True,
+        message=f'Camera "{camera.name}" sensor size is {camera.data.sensor_width:g} mm, not 45 mm.',
+        detail='Smash Ultimate uses a 45 mm sensor size. Changing it affects the camera framing.'
+               ' Making this change will make the camera match what you will see in game.'
+               + ('' if editable else ' Make the camera data local before changing its size.'),
+        target_type=TARGET_OBJECT,
+        target_name=camera.name,
+        fix_id='set_camera_sensor_size' if editable else '',
+        fix_label='Set camera size to 45 mm' if editable else '',
+        fix_is_safe=False,
+        payload={'object': camera.name},
+    )]
+
+
+@check(
     'camera_node_names',
     'Camera node names',
     'Camera anims are written with fixed node names that the scene should match.',
@@ -1609,6 +1637,17 @@ def fix_repair_action_slot(context, result):
     if previous is not None and previous is not action:
         assign_action(owner.animation_data, previous)
     return True, f'Rebuilt the action slot for "{action.name}".'
+
+
+@fixer('set_camera_sensor_size')
+def fix_camera_sensor_size(context, result):
+    camera = _object_from(result)
+    if camera.type != 'CAMERA':
+        return False, 'That object is no longer a camera.'
+    if not camera.data.is_editable:
+        return False, 'Make the camera data local before changing its size.'
+    camera.data.sensor_width = 45.0
+    return True, f'Set camera "{camera.name}" sensor size to 45 mm.'
 
 
 @fixer('rename_camera_object')

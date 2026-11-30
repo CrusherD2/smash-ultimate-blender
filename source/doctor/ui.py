@@ -132,6 +132,7 @@ class SUB_PG_doctor_state(PropertyGroup):
     show_warnings: BoolProperty(name='Warnings', default=True)
     show_info: BoolProperty(name='Info', default=True)
     settings_expanded: BoolProperty(name='Settings', default=False)
+    panel_expanded: BoolProperty(name='Export Doctor', default=False)
 
 
 def store_results(state: SUB_PG_doctor_state, results, scope='ALL'):
@@ -468,7 +469,7 @@ class SUB_PT_smash_export_doctor(Panel):
     bl_category = 'Ultimate'
     bl_label = 'Export Doctor'
     bl_idname = PANEL_ID
-    bl_options = {'DEFAULT_CLOSED'}
+    bl_options = {'HIDE_HEADER'}
 
     @classmethod
     def poll(cls, context):
@@ -476,7 +477,13 @@ class SUB_PT_smash_export_doctor(Panel):
 
     def draw(self, context):
         self.layout.use_property_decorate = False
-        layout = self.layout
+        state = context.scene.sub_doctor
+        header, body = self.layout.panel_prop(state, 'panel_expanded')
+        header.label(text='Export Doctor')
+        if body is not None:
+            self._draw_contents(body, context)
+
+    def _draw_contents(self, layout, context):
         layout.use_property_split = False
         state = context.scene.sub_doctor
 
@@ -614,6 +621,53 @@ def _wrap(text, width):
 # ---------------------------------------------------------------------------
 
 
+def reveal_export_doctor(context):
+    from ..extras import panel_presets
+
+    preset = panel_presets._active_preset(context.scene)
+    if preset is not None and not preset.show_all:
+        entry = next((entry for entry in preset.panels if entry.panel_id == PANEL_ID), None)
+        if entry is None:
+            entry = preset.panels.add()
+            entry.panel_id = PANEL_ID
+        entry.enabled = True
+
+    state = context.scene.sub_doctor
+    state.show_errors = state.show_warnings = state.show_info = True
+    state.panel_expanded = True
+    window_manager = context.window_manager
+    scene = context.scene
+
+    def open_panel():
+        cls = SUB_PT_smash_export_doctor
+
+        def select_tab(attempts=10):
+            pending = False
+            for window in window_manager.windows:
+                if window.scene != scene:
+                    continue
+                for area in window.screen.areas:
+                    if area.type != 'VIEW_3D':
+                        continue
+                    area.spaces.active.show_region_ui = True
+                    for region in area.regions:
+                        if region.type == 'UI':
+                            try:
+                                region.active_panel_category = cls.bl_category
+                            except (TypeError, ValueError, AttributeError):
+                                pending = True
+                    area.tag_redraw()
+            if pending and attempts > 1:
+                bpy.app.timers.register(lambda: select_tab(attempts - 1), first_interval=0.1)
+            return None
+
+        select_tab()
+
+        return None
+
+    bpy.app.timers.register(open_panel, first_interval=0.1)
+
+
 def preflight(context, operator, scope='ALL', actions=None) -> bool:
     """Run the checks before an export. Returns False when the export should stop.
 
@@ -626,8 +680,19 @@ def preflight(context, operator, scope='ALL', actions=None) -> bool:
     converts them up front from its own file-browser option.
     """
     state = getattr(context.scene, 'sub_doctor', None)
+    # Camera size is required even when optional preflight checks are disabled.
     if state is None or not state.run_before_export:
-        return True
+        required = run_checks(context, _scopes_for(scope),
+                              only_check_ids={'camera_sensor_size'}, actions=actions)
+        if not required:
+            return True
+        if state is not None:
+            store_results(state, required, scope)
+            reveal_export_doctor(context)
+        for result in required:
+            operator.report({'ERROR'}, result.message)
+        operator.report({'ERROR'}, 'Export stopped. Set camera size to 45 mm in Export Doctor.')
+        return False
 
     results = run_checks(context, _scopes_for(scope), actions=actions)
     store_results(state, results, scope)
@@ -635,10 +700,12 @@ def preflight(context, operator, scope='ALL', actions=None) -> bool:
     if not results:
         return True
 
+    reveal_export_doctor(context)
     tally = counts(results)
     blocking = blocking_results(results)
 
-    if blocking and state.block_on_errors:
+    if blocking and (state.block_on_errors or any(
+            result.check_id == 'camera_sensor_size' for result in blocking)):
         operator.report(
             {'ERROR'},
             f'Export Doctor stopped the export: {len(blocking)} issues would produce invalid '

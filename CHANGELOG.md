@@ -10,6 +10,11 @@ The updater shows every section newer than the user's installed version, and
 the "What's New" popup shows them once after the update installs. Sections
 that aren't headed by a version number (like "Unreleased") are never shown.
 
+## 5.2.1 - 2026-11-29
+
+- Block camera animation exports unless the camera sensor size is 45 mm, with an Export Doctor fix and an explanation of in-game framing.
+- Automatically enable and expand Export Doctor in the Ultimate N-panel when export checks find issues, without opening a popup.
+
 ## 5.2.0 - 2026-11-27
 
 Retargeting workflow and IK mapping improvements
