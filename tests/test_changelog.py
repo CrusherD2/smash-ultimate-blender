@@ -61,6 +61,21 @@ class ParseTest(unittest.TestCase):
         # The indented how-to example in the file header is not a real section.
         self.assertNotIn((4, 8, 1), [s.version for s in sections])
 
+    def test_final_release_matches_version_and_announces_migration(self):
+        import ast
+        module = ast.parse((ROOT / '__init__.py').read_text(encoding='utf-8'))
+        info = next(ast.literal_eval(node.value) for node in module.body
+                    if isinstance(node, ast.Assign)
+                    and any(isinstance(target, ast.Name) and target.id == 'bl_info'
+                            for target in node.targets))
+        newest = changelog.parse_changelog((ROOT / 'CHANGELOG.md').read_text(encoding='utf-8'))[0]
+        self.assertEqual(newest.version, info['version'])
+        self.assertEqual(newest.version, (5, 2, 2))
+        self.assertIn('final update', newest.notes[0])
+        self.assertIn('deprecated', newest.notes[0])
+        self.assertTrue(any('https://github.com/joobert/smash-ultimate-blender-dx' in note
+                            for note in newest.notes))
+
     def test_sections_are_sorted_newest_first(self):
         text = '## 1.0.0\n- a\n## 1.2.0\n- b\n## 1.1.0\n- c\n'
         self.assertEqual([s.version for s in changelog.parse_changelog(text)], [(1, 2, 0), (1, 1, 0), (1, 0, 0)])
