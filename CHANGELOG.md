@@ -10,6 +10,14 @@ The updater shows every section newer than the user's installed version, and
 the "What's New" popup shows them once after the update installs. Sections
 that aren't headed by a version number (like "Unreleased") are never shown.
 
+## 5.2.3 - 2026-12-01
+
+- This is the final update for CrusherD2/smash-ultimate-blender. This project is now deprecated.
+- Development continues in Smash Ultimate Blender DX: https://github.com/joobert/smash-ultimate-blender-dx
+- Show the final-update changelog on every Blender startup, including the first launch and after it has been read.
+- Make the migration notice stand out with an uppercase dialog title, red warning box, and prominent DX link.
+- Moving to DX is manual; this update does not install another add-on or migrate your settings.
+
 ## 5.2.2 - 2026-12-01
 
 - This is the final update for CrusherD2/smash-ultimate-blender. This project is now deprecated.

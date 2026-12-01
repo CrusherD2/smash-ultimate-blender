@@ -1,6 +1,6 @@
 # Smash Ultimate Blender Tools (Animation Workflow)
 
-> **Deprecated — final update: v5.2.2.** Development continues in [Smash Ultimate Blender DX](https://github.com/joobert/smash-ultimate-blender-dx). This repository will receive no further updates. Moving to DX is manual; this update does not install it or migrate settings.
+> **Deprecated — final update: v5.2.3.** Development continues in [Smash Ultimate Blender DX](https://github.com/joobert/smash-ultimate-blender-dx). This repository will receive no further updates. Moving to DX is manual; this update does not install it or migrate settings.
 
 [![wiki](https://img.shields.io/badge/wiki-guide-success)](https://github.com/ssbucarlos/smash-ultimate-blender/wiki)
 

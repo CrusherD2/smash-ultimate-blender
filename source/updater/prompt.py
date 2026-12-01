@@ -79,12 +79,17 @@ def should_prompt_for_update():
 def whats_new_sections():
     """Local CHANGELOG sections the user has not seen since their last version.
 
-    Records the installed version as seen, so this returns notes only once.
-    The very first run records the version without showing anything.
+    Final migration notices repeat every startup, including the first run.
+    Other versions record the version as seen and show notes only once.
     """
     installed = version_check.get_local_addon_version()
     if installed is None:
         return []
+    from .ui import DX_PROJECT_URL
+    current_sections = [section for section in version_check.get_local_changelog_sections()
+                        if section.version == installed]
+    if any(DX_PROJECT_URL in note for section in current_sections for note in section.notes):
+        return current_sections
     state = load_state()
     last_seen = parse_version(state.get("last_seen_version", ""))
     if last_seen != installed:
@@ -252,8 +257,11 @@ class SUB_OP_whats_new(Operator):
                 if section.version == installed
             ]
         installed = format_version(version_check.get_local_addon_version())
-        return context.window_manager.invoke_props_dialog(
-            self, width=520, title=f"What's new in Smash Ultimate Blender Tools v{installed}")
+        from .ui import DX_PROJECT_URL
+        final_update = any(DX_PROJECT_URL in note for section in cls._shown for note in section.notes)
+        title = ("FINAL UPDATE — THIS PROJECT IS DEPRECATED" if final_update
+                 else f"What's new in Smash Ultimate Blender Tools v{installed}")
+        return context.window_manager.invoke_props_dialog(self, width=620, title=title)
 
     def draw(self, context):
         from .ui import draw_notes

@@ -19,8 +19,17 @@ def draw_notes(layout, notes, max_lines=None, wrap_width=NOTE_WRAP_WIDTH):
     box = layout.box()
     col = box.column(align=True)
     if any(DX_PROJECT_URL in note for _heading, lines in notes for note in lines):
-        col.label(text="Final update: this project is deprecated.", icon='INFO')
-        col.operator("wm.url_open", text="Continue with Smash Ultimate Blender DX", icon='URL').url = DX_PROJECT_URL
+        warning = col.box()
+        warning.alert = True
+        heading = warning.row()
+        heading.scale_y = 2.0
+        heading.label(text="FINAL UPDATE — THIS PROJECT IS DEPRECATED", icon='ERROR')
+        warning.label(text="This repository will receive NO FURTHER UPDATES.")
+        warning.label(text="Development continues in Smash Ultimate Blender DX.")
+        warning.label(text="This notice appears every time Blender starts.")
+        link = col.row()
+        link.scale_y = 1.6
+        link.operator("wm.url_open", text="OPEN SMASH ULTIMATE BLENDER DX", icon='URL').url = DX_PROJECT_URL
         col.separator()
     used = 0
     hidden = 0
