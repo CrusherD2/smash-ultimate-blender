@@ -1,3 +1,4 @@
+from . import armature_rolls
 from . import attribute_renamer
 from . import clipboard_image
 from . import create_animation_rig

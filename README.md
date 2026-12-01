@@ -1,5 +1,7 @@
 # Smash Ultimate Blender Tools (Animation Workflow)
 
+> **Deprecated — final update: v5.2.2.** Development continues in [Smash Ultimate Blender DX](https://github.com/joobert/smash-ultimate-blender-dx). This repository will receive no further updates. Moving to DX is manual; this update does not install it or migrate settings.
+
 [![wiki](https://img.shields.io/badge/wiki-guide-success)](https://github.com/ssbucarlos/smash-ultimate-blender/wiki)
 
 Blender addon for Super Smash Bros. Ultimate models and animations. This is the **animation-workflow** fork of [ssbucarlos/smash-ultimate-blender](https://github.com/ssbucarlos/smash-ultimate-blender). It keeps the original import/export pipeline and adds the animator-facing tools below.

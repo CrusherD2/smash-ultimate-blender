@@ -162,6 +162,7 @@ assert prompt.whats_new_sections() == [], 'What\'s New shows only once'
 class FakeLayout:
     def __init__(self):
         self.labels = []
+        self.links = []
 
     def box(self):
         return self
@@ -175,6 +176,12 @@ class FakeLayout:
     def label(self, text='', icon='NONE'):
         self.labels.append(text)
 
+    def operator(self, idname, **kwargs):
+        from types import SimpleNamespace
+        button = SimpleNamespace(idname=idname, **kwargs)
+        self.links.append(button)
+        return button
+
 
 layout = FakeLayout()
 ui.draw_notes(layout, [('v9.0.0', ['word ' * 40] + [f'note {i}' for i in range(20)])], max_lines=8)
@@ -183,6 +190,20 @@ assert all(len(text) <= ui.NOTE_WRAP_WIDTH + 2 for text in layout.labels)
 layout = FakeLayout()
 ui.draw_notes(layout, [])
 assert layout.labels == ['No patch notes were published for this update.']
+
+# The final-release link stays inside the notes box even when notes are truncated.
+for limit in (6, 18, 24, 40):
+    layout = FakeLayout()
+    release_notes = [(f"v{section.version}", section.notes) for section in local_sections
+                     if section.version == LOCAL]
+    ui.draw_notes(layout, release_notes, max_lines=limit)
+    assert any('deprecated' in label for label in layout.labels)
+    assert len(layout.links) == 1
+    assert layout.links[0].idname == 'wm.url_open'
+    assert layout.links[0].url == 'https://github.com/joobert/smash-ultimate-blender-dx'
+layout = FakeLayout()
+ui.draw_notes(layout, [('Older version', ['Ordinary patch notes'])])
+assert not layout.links, 'older releases must not show a migration link'
 
 addon_utils.disable(MODULE, default_set=True)
 print('UPDATER TEST PASSED')

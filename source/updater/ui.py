@@ -4,6 +4,7 @@ from bpy.types import Panel
 
 # Characters per label line; Blender labels do not wrap on their own.
 NOTE_WRAP_WIDTH = 72
+DX_PROJECT_URL = "https://github.com/joobert/smash-ultimate-blender-dx"
 
 
 def draw_notes(layout, notes, max_lines=None, wrap_width=NOTE_WRAP_WIDTH):
@@ -17,6 +18,10 @@ def draw_notes(layout, notes, max_lines=None, wrap_width=NOTE_WRAP_WIDTH):
 
     box = layout.box()
     col = box.column(align=True)
+    if any(DX_PROJECT_URL in note for _heading, lines in notes for note in lines):
+        col.label(text="Final update: this project is deprecated.", icon='INFO')
+        col.operator("wm.url_open", text="Continue with Smash Ultimate Blender DX", icon='URL').url = DX_PROJECT_URL
+        col.separator()
     used = 0
     hidden = 0
     for heading, lines in notes:

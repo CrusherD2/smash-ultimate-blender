@@ -10,6 +10,19 @@ The updater shows every section newer than the user's installed version, and
 the "What's New" popup shows them once after the update installs. Sections
 that aren't headed by a version number (like "Unreleased") are never shown.
 
+## 5.2.2 - 2026-12-01
+
+- This is the final update for CrusherD2/smash-ultimate-blender. This project is now deprecated.
+- Development continues in Smash Ultimate Blender DX: https://github.com/joobert/smash-ultimate-blender-dx
+- Moving to DX is manual; this update does not install another add-on or migrate your settings.
+- Add a four-step Smart un-Exo workflow with automatic mesh discovery, faster weight processing, shared-mesh isolation, orphan-weight preservation, and improved ClavicleC alignment.
+- Transfer SAP visibility and material animation to the target during Bake Constrained, including track remapping, action collision handling, and driver setup.
+- Skip missing materials and node trees when setting up material animation drivers.
+- Remember the last successful model-export folder per scene.
+- Add automatic bone-roll tools with selected-only support and an explicit fallback for unmatched bones.
+- Allow selected-bone removal from Pose Mode and restrict weight transfers to the affected rig's meshes.
+- Add Panel Presets lists and context-menu integration to the Smash Toolbar.
+
 ## 5.2.1 - 2026-11-29
 
 - Block camera animation exports unless the camera sensor size is 45 mm, with an Export Doctor fix and an explanation of in-game framing.
@@ -105,7 +118,7 @@ Benchmarks
 
 ## 5.0.12 - 2026-11-22
 
-### Revamp of IK, improvements to Retargetting
+Revamp of IK, improvements to Retargetting
 
 apologies for making so many small updates so frequently, this one should be the definitive one
 
