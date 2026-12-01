@@ -146,17 +146,30 @@ prefs.show_update_popup = False
 assert not prompt.should_prompt_for_update()
 prefs.show_update_popup = True
 
-# 6. What's New: silent on first run, shows the gap once after an update.
-assert prompt.whats_new_sections() == []
-assert prompt.load_state()['last_seen_version'] == '.'.join(map(str, LOCAL))
-state = prompt.load_state()
-state['last_seen_version'] = '4.6.0'
-prompt.save_state(state)
-local_sections = vc.get_local_changelog_sections()
-expected = [s.version for s in local_sections if (4, 6, 0) < s.version <= LOCAL]
-assert [s.version for s in prompt.whats_new_sections()] == expected and expected
-assert prompt.whats_new_sections() == [], 'What\'s New shows only once'
+from unittest.mock import patch
 
+with patch.object(ui, 'DX_PROJECT_URL', 'not-a-migration-release'):
+    # Other releases keep the original once-only behavior.
+    assert prompt.whats_new_sections() == []
+    assert prompt.load_state()['last_seen_version'] == '.'.join(map(str, LOCAL))
+    state = prompt.load_state()
+    state['last_seen_version'] = '4.6.0'
+    prompt.save_state(state)
+    local_sections = vc.get_local_changelog_sections()
+    expected = [s.version for s in local_sections if (4, 6, 0) < s.version <= LOCAL]
+    assert [s.version for s in prompt.whats_new_sections()] == expected and expected
+    assert prompt.whats_new_sections() == [], 'What\'s New shows only once'
+
+
+# Final-release notes repeat even after acknowledgement and with update prompts disabled.
+prefs.show_update_popup = False
+for _ in range(3):
+    sections = prompt.whats_new_sections()
+    assert [section.version for section in sections] == [LOCAL]
+    assert any(ui.DX_PROJECT_URL in note for section in sections for note in section.notes)
+prompt.save_state({})
+assert prompt.whats_new_sections(), 'final notice must also appear on first launch'
+prefs.show_update_popup = True
 
 # 7. Notes drawing wraps long lines and caps the popup height.
 class FakeLayout:
@@ -168,6 +181,9 @@ class FakeLayout:
         return self
 
     def column(self, **_kwargs):
+        return self
+
+    def row(self, **_kwargs):
         return self
 
     def separator(self):
@@ -197,7 +213,7 @@ for limit in (6, 18, 24, 40):
     release_notes = [(f"v{section.version}", section.notes) for section in local_sections
                      if section.version == LOCAL]
     ui.draw_notes(layout, release_notes, max_lines=limit)
-    assert any('deprecated' in label for label in layout.labels)
+    assert any('FINAL UPDATE' in label and 'DEPRECATED' in label for label in layout.labels)
     assert len(layout.links) == 1
     assert layout.links[0].idname == 'wm.url_open'
     assert layout.links[0].url == 'https://github.com/joobert/smash-ultimate-blender-dx'

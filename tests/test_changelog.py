@@ -70,7 +70,7 @@ class ParseTest(unittest.TestCase):
                             for target in node.targets))
         newest = changelog.parse_changelog((ROOT / 'CHANGELOG.md').read_text(encoding='utf-8'))[0]
         self.assertEqual(newest.version, info['version'])
-        self.assertEqual(newest.version, (5, 2, 2))
+        self.assertEqual(newest.version, (5, 2, 3))
         self.assertIn('final update', newest.notes[0])
         self.assertIn('deprecated', newest.notes[0])
         self.assertTrue(any('https://github.com/joobert/smash-ultimate-blender-dx' in note
